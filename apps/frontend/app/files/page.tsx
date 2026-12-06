@@ -10,6 +10,7 @@ import {
   Play,
   Trash2,
   ArrowLeft,
+  Copy,
 } from 'lucide-react';
 import { API_URL, apiFetch, formatBytes } from '@/lib/api';
 
@@ -129,13 +130,24 @@ export default function FilesPage() {
                 )}
 
                 {!item.isDirectory && (
-                  <a
-                    href={`${API_URL}/api/files/${item.id}/download`}
-                    title="Download"
-                    className="p-2 rounded-lg bg-zinc-800 hover:bg-sky-500/20 hover:text-sky-400 transition-colors"
-                  >
-                    <Download className="w-4 h-4" />
-                  </a>
+                  <>
+                    <button
+                      onClick={() => {
+                        navigator.clipboard.writeText(`${API_URL}/api/files/${item.id}/download`);
+                      }}
+                      title="Copy download link"
+                      className="p-2 rounded-lg bg-zinc-800 hover:bg-violet-500/20 hover:text-violet-400 transition-colors"
+                    >
+                      <Copy className="w-4 h-4" />
+                    </button>
+                    <a
+                      href={`${API_URL}/api/files/${item.id}/download`}
+                      title="Download"
+                      className="p-2 rounded-lg bg-zinc-800 hover:bg-sky-500/20 hover:text-sky-400 transition-colors"
+                    >
+                      <Download className="w-4 h-4" />
+                    </a>
+                  </>
                 )}
 
                 <button
