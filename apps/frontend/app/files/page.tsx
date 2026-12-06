@@ -13,6 +13,7 @@ import {
   Copy,
 } from 'lucide-react';
 import { API_URL, apiFetch, formatBytes } from '@/lib/api';
+import { useToast } from '@/components/providers';
 
 interface FileItem {
   id: string;
@@ -34,6 +35,7 @@ function isVideo(name: string): boolean {
 export default function FilesPage() {
   const [currentPath, setCurrentPath] = useState('');
   const queryClient = useQueryClient();
+  const { showToast } = useToast();
 
   const { data, isLoading } = useQuery({
     queryKey: ['files', currentPath],
@@ -47,6 +49,10 @@ export default function FilesPage() {
     mutationFn: (id: string) => apiFetch(`/api/files/${id}`, { method: 'DELETE' }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['files', currentPath] });
+      showToast('File deleted');
+    },
+    onError: (err) => {
+      showToast(err instanceof Error ? err.message : 'Delete failed', 'error');
     },
   });
 
@@ -138,6 +144,7 @@ export default function FilesPage() {
                           item.downloadToken ? `?token=${encodeURIComponent(item.downloadToken)}` : ''
                         }`;
                         navigator.clipboard.writeText(url);
+                        showToast('Download link copied to clipboard');
                       }}
                       title="Copy download link (for FDM)"
                       className="p-2 rounded-lg bg-zinc-800 hover:bg-violet-500/20 hover:text-violet-400 transition-colors"

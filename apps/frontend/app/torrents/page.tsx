@@ -4,10 +4,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Pause, Play, RefreshCw, Trash2 } from 'lucide-react';
 import { apiFetch, formatBytes, formatEta, formatSpeed } from '@/lib/api';
 import { useTorrentSocket } from '@/hooks/use-torrent-socket';
+import { useToast } from '@/components/providers';
 import type { Torrent } from '@/types';
 
 export default function TorrentsPage() {
   const queryClient = useQueryClient();
+  const { showToast } = useToast();
   useTorrentSocket();
 
   const { data, isLoading } = useQuery({
@@ -17,10 +19,14 @@ export default function TorrentsPage() {
   });
 
   const actionMutation = useMutation({
-    mutationFn: ({ url, method }: { url: string; method: string }) =>
-      apiFetch(url, { method }),
-    onSuccess: () => {
+    mutationFn: ({ url, method }: { url: string; method: string; label?: string }) =>
+      apiFetch<{ message?: string }>(url, { method }),
+    onSuccess: (res, vars) => {
       queryClient.invalidateQueries({ queryKey: ['torrents'] });
+      showToast(vars.label || res?.message || 'Action completed');
+    },
+    onError: (err) => {
+      showToast(err instanceof Error ? err.message : 'Action failed', 'error');
     },
   });
 
@@ -45,7 +51,9 @@ export default function TorrentsPage() {
         <div className="space-y-3">
           {torrents.map((t) => {
             const pct = Math.round(t.progress * 100);
-            const isPaused = t.state.toLowerCase().includes('paused');
+            const isPaused =
+              t.state.toLowerCase().includes('paused') ||
+              t.state.toLowerCase().includes('stopped');
             return (
               <div
                 key={t.hash}
