@@ -2,6 +2,7 @@ import type { Response, NextFunction } from 'express';
 import fs from 'fs';
 import fsp from 'fs/promises';
 import path from 'path';
+import jwt from 'jsonwebtoken';
 import { env } from '../config/env.js';
 import { AppError } from '../utils/errors.js';
 import type { AuthenticatedRequest } from '../middleware/auth.middleware.js';
@@ -53,6 +54,12 @@ export async function listFiles(
       return;
     }
 
+    const downloadToken = jwt.sign(
+      { userId: req.user?.userId, username: req.user?.username, scope: 'file-download' },
+      env.jwtSecret,
+      { expiresIn: '24h' }
+    );
+
     const items = await Promise.all(
       entries.map(async (entry) => {
         const fullPath = path.join(targetDir, entry.name);
@@ -65,6 +72,7 @@ export async function listFiles(
           isDirectory: entry.isDirectory(),
           size: stat?.size ?? 0,
           modifiedAt: stat?.mtime.toISOString() ?? null,
+          downloadToken: entry.isDirectory() ? null : downloadToken,
         };
       })
     );

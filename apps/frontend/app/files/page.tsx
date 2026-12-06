@@ -21,6 +21,7 @@ interface FileItem {
   isDirectory: boolean;
   size: number;
   modifiedAt: string | null;
+  downloadToken?: string | null;
 }
 
 const VIDEO_EXTS = ['.mp4', '.webm', '.mkv', '.mov', '.avi'];
@@ -133,9 +134,12 @@ export default function FilesPage() {
                   <>
                     <button
                       onClick={() => {
-                        navigator.clipboard.writeText(`${API_URL}/api/files/${item.id}/download`);
+                        const url = `${API_URL}/api/files/${item.id}/download${
+                          item.downloadToken ? `?token=${encodeURIComponent(item.downloadToken)}` : ''
+                        }`;
+                        navigator.clipboard.writeText(url);
                       }}
-                      title="Copy download link"
+                      title="Copy download link (for FDM)"
                       className="p-2 rounded-lg bg-zinc-800 hover:bg-violet-500/20 hover:text-violet-400 transition-colors"
                     >
                       <Copy className="w-4 h-4" />

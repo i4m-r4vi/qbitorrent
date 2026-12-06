@@ -20,7 +20,10 @@ export function requireAuth(
   _res: Response,
   next: NextFunction
 ): void {
-  const token = req.cookies?.[AUTH_COOKIE_NAME];
+  const cookieToken = req.cookies?.[AUTH_COOKIE_NAME];
+  const queryToken = typeof req.query.token === 'string' ? req.query.token : undefined;
+  const token = cookieToken || queryToken;
+
   if (!token || typeof token !== 'string') {
     next(new AppError(401, 'Authentication required', 'UNAUTHORIZED'));
     return;
