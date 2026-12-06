@@ -1,0 +1,40 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String          @id @default(cuid())
+  username     String          @unique
+  passwordHash String
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  torrents     TorrentRecord[]
+}
+
+model TorrentRecord {
+  id        String   @id @default(cuid())
+  infoHash  String   @unique
+  name      String
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
+
+model AppSettings {
+  id                       Int      @id @default(1)
+  maxActiveDownloads       Int      @default(1)
+  maxActiveSeeds           Int      @default(3)
+  maxGlobalConnections     Int      @default(30)
+  defaultDownloadLimitKb   Int      @default(0)
+  defaultUploadLimitKb     Int      @default(2048)
+  defaultRatioLimit        Float    @default(2.0)
+  defaultSeedingTimeMins   Int      @default(1440)
+  reservedDiskMb           Int      @default(1024)
+  updatedAt                DateTime @updatedAt
+}
+
