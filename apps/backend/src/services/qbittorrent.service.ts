@@ -213,11 +213,27 @@ class QBittorrentService {
   }
 
   async pauseTorrents(hashes: string[]): Promise<void> {
-    await this.postHashes('/api/v2/torrents/pause', hashes);
+    try {
+      await this.postHashes('/api/v2/torrents/stop', hashes);
+    } catch (err) {
+      if (err instanceof AppError && err.statusCode === 404) {
+        await this.postHashes('/api/v2/torrents/pause', hashes);
+        return;
+      }
+      throw err;
+    }
   }
 
   async resumeTorrents(hashes: string[]): Promise<void> {
-    await this.postHashes('/api/v2/torrents/resume', hashes);
+    try {
+      await this.postHashes('/api/v2/torrents/start', hashes);
+    } catch (err) {
+      if (err instanceof AppError && err.statusCode === 404) {
+        await this.postHashes('/api/v2/torrents/resume', hashes);
+        return;
+      }
+      throw err;
+    }
   }
 
   async recheckTorrents(hashes: string[]): Promise<void> {
